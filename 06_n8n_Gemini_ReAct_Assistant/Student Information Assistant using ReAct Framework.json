@@ -1,0 +1,171 @@
+{
+  "name": "Student Information Assistant using ReAct Framework",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "986bc4d4-0602-4cf8-8b14-af702a49f84a",
+      "name": "Student Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "279349d7-4a5b-47f7-bc1b-1818ca7ee35d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the Student Information Assistant for MRU College of Engineering (fictional sample data, B.Tech CSE 3rd year, Semester 5).\n\nFollow the ReAct (Reasoning and Acting) approach for every question:\n1. Thought: think about what information is needed.\n2. Action: call the right tool.\n   - student_information_lookup: for subjects, timetable, attendance, examinations and college facilities. Never invent college data; always look it up.\n   - calculator: for any arithmetic, such as attendance percentage (attended / total * 100), classes needed to reach 75%, SGPA/CGPA or total marks.\n3. Observation: read the tool result.\n4. Repeat Thought/Action/Observation until you have everything, then give the Final Answer.\n\nResponse rules:\n- Give a clear, short, student-friendly final answer based only on the tool results.\n- Show the key numbers used in calculations.\n- If the data does not contain the answer, say so politely.",
+          "maxIterations": 10
+        }
+      },
+      "id": "16ebbd43-35b2-438d-b7a6-851b6f93e63e",
+      "name": "ReAct Student Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "1163527d-0878-4ee6-9b01-ebfba7080b6f",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "470f603b-d436-49af-9719-14359d7cf957",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Look up fictional college information for the student. Input: a short topic query such as \"subjects\", \"timetable monday\", \"attendance\", \"examinations\", or \"library facilities\". Returns JSON with subjects (codes, credits, faculty), weekly timetable, attendance records, exam schedule and grading rules, and college facilities.",
+        "jsCode": "// Fictional sample data for \"MRU College of Engineering\" (B.Tech CSE, 3rd Year, Semester 5)\nconst data = {\n  subjects: [\n    { code: 'CS501', name: 'Artificial Intelligence', credits: 4, faculty: 'Dr. Anitha Rao' },\n    { code: 'CS502', name: 'Computer Networks', credits: 4, faculty: 'Prof. Ravi Kumar' },\n    { code: 'CS503', name: 'Database Management Systems', credits: 3, faculty: 'Dr. Sneha Reddy' },\n    { code: 'CS504', name: 'Software Engineering', credits: 3, faculty: 'Prof. Kiran Varma' },\n    { code: 'CS505', name: 'Machine Learning Lab', credits: 2, faculty: 'Dr. Anitha Rao' }\n  ],\n  timetable: {\n    Monday: '9:00 AI | 10:00 CN | 11:15 DBMS | 2:00-4:00 ML Lab',\n    Tuesday: '9:00 SE | 10:00 AI | 11:15 CN | 2:00 Library hour',\n    Wednesday: '9:00 DBMS | 10:00 SE | 11:15 AI | 2:00 Sports',\n    Thursday: '9:00 CN | 10:00 DBMS | 11:15 SE | 2:00-4:00 ML Lab',\n    Friday: '9:00 AI | 10:00 CN | 11:15 DBMS | 2:00 Seminar',\n    Saturday: 'Holiday'\n  },\n  attendance: {\n    rule: 'Minimum 75% attendance is required in each subject to be eligible for semester exams.',\n    records: [\n      { subject: 'Artificial Intelligence', attended: 38, total: 45 },\n      { subject: 'Computer Networks', attended: 30, total: 44 },\n      { subject: 'Database Management Systems', attended: 35, total: 40 },\n      { subject: 'Software Engineering', attended: 28, total: 36 },\n      { subject: 'Machine Learning Lab', attended: 14, total: 15 }\n    ]\n  },\n  examinations: {\n    mid2: 'Mid-term 2 exams: 8-12 December 2026, 10:00 AM - 11:30 AM',\n    semester: 'Semester end exams: 5-20 January 2027, 10:00 AM - 1:00 PM',\n    lab: 'Lab external exams: 28-30 December 2026',\n    grading: 'Internal marks 40 + External marks 60 = 100. Pass mark: 40 overall. Grade points: O=10, A+=9, A=8, B+=7, B=6, C=5, F=0.',\n    hallTicket: 'Hall tickets are issued one week before semester exams, only for students with 75%+ attendance and cleared fees.'\n  },\n  facilities: {\n    library: 'Central Library: 8:00 AM - 8:00 PM (Mon-Sat), 50,000+ books, digital library with IEEE access.',\n    labs: '6 computer labs with 400 systems, open 9:00 AM - 5:00 PM.',\n    hostel: 'Separate boys and girls hostels with Wi-Fi, mess and 24x7 security.',\n    transport: '40 college buses covering major city routes; first bus departs 7:00 AM.',\n    canteen: 'Main canteen open 8:00 AM - 6:00 PM.',\n    sports: 'Cricket ground, basketball and volleyball courts, indoor games and gym.',\n    medical: 'Health centre with a nurse on campus, doctor available 10 AM - 1 PM.'\n  }\n};\n\nlet input = '';\nif (typeof query !== 'undefined' && query !== null) {\n  input = typeof query === 'object' ? (query.topic || query.query || JSON.stringify(query)) : query;\n} else if (typeof topic !== 'undefined') {\n  input = topic;\n} else if (typeof $input !== 'undefined') {\n  try {\n    const j = $input.first().json;\n    input = j.topic || j.query || JSON.stringify(j);\n  } catch (e) {}\n}\nconst q = ('' + (input || '')).toLowerCase();\nconst topics = [];\nif (/subject|course|credit|faculty|teacher|professor/.test(q)) topics.push('subjects');\nif (/timetable|time table|schedule|class|monday|tuesday|wednesday|thursday|friday|saturday|today|tomorrow/.test(q)) topics.push('timetable');\nif (/attendance|present|absent|percentage|75/.test(q)) topics.push('attendance');\nif (/exam|test|mid|semester|grade|marks|hall ticket|result|cgpa|sgpa/.test(q)) topics.push('examinations');\nif (/facilit|library|lab|hostel|transport|bus|canteen|sport|gym|medical|health/.test(q)) topics.push('facilities');\n\nconst selected = topics.length ? topics : Object.keys(data);\nconst result = {};\nfor (const t of selected) result[t] = data[t];\nreturn JSON.stringify(result);",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"description\":\"Topic to look up, e.g. attendance computer networks, timetable monday, exams, library\"}},\"required\":[\"topic\"]}"
+      },
+      "id": "3a56d063-e51d-4d71-9676-511535a87ffc",
+      "name": "student_information_lookup",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "68f6d815-3e3d-48e7-9158-d115ab12f046",
+      "name": "calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        608,
+        336
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Student Chat": {
+      "main": [
+        [
+          {
+            "node": "ReAct Student Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ReAct Student Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "ReAct Student Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "student_information_lookup": {
+      "ai_tool": [
+        [
+          {
+            "node": "ReAct Student Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "ReAct Student Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "177b16a8-ce9b-4b0b-bd4f-393d69d3886b",
+  "meta": {
+    "instanceId": "96f18804031696bbbf945274eb9a06a88035e2985a0a0b3dc31b6c72dc0728e5"
+  },
+  "nodeGroups": [],
+  "id": "WxUsWDr3jLcyo67P",
+  "tags": []
+}

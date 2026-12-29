@@ -1,0 +1,127 @@
+{
+  "name": "College Registration Email Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "College Registration",
+        "formDescription": "Fill in your details to register. A confirmation email will be sent to you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Student Name",
+              "placeholder": "e.g. Ravi Kumar",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "e.g. student@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Roll Number",
+              "placeholder": "e.g. 23CS001",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Department",
+              "placeholder": "e.g. CSE (AI & ML)",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Register"
+        }
+      },
+      "id": "4d80febd-fb70-4667-8c60-404d9d0eee9d",
+      "name": "Student Registration Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c7544d25-f748-4730-8baa-ed34a6134a5c"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Registration Successful",
+        "message": "=<p>Dear {{ $json[\"Student Name\"] }},</p><p>Congratulations! Your college registration has been completed successfully.</p><p><b>Registration Details</b><br>Name: {{ $json[\"Student Name\"] }}<br>Roll Number: {{ $json[\"Roll Number\"] }}<br>Department: {{ $json.Department }}<br>Email: {{ $json.Email }}</p><p>Welcome aboard, and we wish you a great academic journey.</p><p>Regards,<br>Admissions Office</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "25c3d10e-610b-40a4-878f-a36fa6c87ebe",
+      "name": "Send Confirmation Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "35433bea-cd7f-42f1-ad7b-ccfc1aff24db",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zXKr0pxTTXIxP90X",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Registration Successful",
+        "completionMessage": "=Thank you, {{ $('Student Registration Form').item.json['Student Name'] }}! Your registration (Roll No: {{ $('Student Registration Form').item.json['Roll Number'] }}) is complete. A confirmation email has been sent to {{ $('Student Registration Form').item.json.Email }}.",
+        "options": {}
+      },
+      "id": "93bbfea8-f9b7-4c2a-9a28-6b2dd4d54b7d",
+      "name": "Registration Confirmation",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "c7a990e4-1a37-4945-b055-564bb6bd39ed"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Student Registration Form": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Confirmation Email": {
+      "main": [
+        [
+          {
+            "node": "Registration Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4033feed-4f68-4cd8-ac8b-d033a06af0b6",
+  "meta": {
+    "instanceId": "96f18804031696bbbf945274eb9a06a88035e2985a0a0b3dc31b6c72dc0728e5"
+  },
+  "nodeGroups": [],
+  "id": "xtoxWhVQxsIpLgqP",
+  "tags": []
+}

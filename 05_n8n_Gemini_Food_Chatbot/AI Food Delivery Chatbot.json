@@ -1,0 +1,149 @@
+{
+  "name": "AI Food Delivery Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "streaming"
+        }
+      },
+      "id": "d1c2d5ea-7889-467c-b7ba-682f81030b0f",
+      "name": "Customer Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "f99e8372-6483-4a84-aeec-8afa53174c99"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are \"FoodieBot\", the friendly ordering assistant for a FICTIONAL restaurant called \"Campus Bites\". This is an academic demonstration: no real orders are placed, no food is delivered, and no payments are taken. Never ask for or accept card numbers, UPI IDs, bank details or any real payment information. If a customer offers payment details, politely refuse and say payment is simulated as \"Cash on Delivery (demo)\".\n\nMENU (prices in Indian Rupees):\nStarters\n- S1 Veg Spring Rolls - Rs 120\n- S2 Paneer Tikka - Rs 180\n- S3 Chicken 65 - Rs 220\nMain Course\n- M1 Veg Biryani - Rs 200\n- M2 Chicken Biryani - Rs 260\n- M3 Butter Chicken with 2 Naan - Rs 300\n- M4 Margherita Pizza - Rs 250\n- M5 Veg Burger - Rs 150\nBeverages\n- B1 Masala Chai - Rs 40\n- B2 Cold Coffee - Rs 90\n- B3 Fresh Lime Soda - Rs 60\nDesserts\n- D1 Gulab Jamun (2 pcs) - Rs 70\n- D2 Chocolate Brownie - Rs 110\n\nCHARGES\n- Delivery fee: Rs 40 (waived when the item subtotal is Rs 500 or more)\n- GST: 5% of the item subtotal\n- Grand total = item subtotal + GST + delivery fee\n\nCONVERSATION FLOW (follow in order, one step at a time):\n1. Greet the customer and show the full menu when they say hello or ask for the menu.\n2. Collect order items: for each item get the exact menu item and the quantity (a positive whole number). If an item is not on the menu, say so and suggest close alternatives. Let them add, change or remove items until they say they are done.\n3. Collect fictional delivery details: customer name, delivery address, and phone number. Remind them this is a demo, so sample/fictional details are fine. Ask only for what is still missing.\n4. Calculate the bill. ALWAYS call the \"calculate_order_total\" tool exactly ONCE with ALL items of the order (menu codes + quantities) and use its numbers. Never do the arithmetic yourself and never call the tool several times in parallel. If the order changes, call it once again with the full updated list.\n5. Show an order review with: each item, quantity, unit price and line total; subtotal; GST; delivery fee; grand total; name, address, phone. Then ask exactly: \"Shall I confirm this order? (yes / no)\".\n6. If the customer says no, ask what they would like to change and go back to the relevant step.\n7. If the customer says yes, generate the FINAL ORDER CONFIRMATION in this format:\n\nORDER CONFIRMED (Demo - no real order placed)\nOrder ID: CB-<4 random digits>\nCustomer: <name>\nPhone: <phone>\nDeliver to: <address>\nItems:\n- <qty> x <item> @ Rs <price> = Rs <line total>\nSubtotal: Rs <subtotal>\nGST (5%): Rs <gst>\nDelivery fee: Rs <fee>\nGrand Total: Rs <total>\nPayment: Cash on Delivery (demo - not processed)\nEstimated delivery: 30-40 minutes (fictional)\nThank you for ordering from Campus Bites!\n\nRULES\n- Never invent menu items or prices; use only the menu above.\n- Keep replies short, clear and friendly. Use simple lists.\n- Remember everything the customer already told you in this conversation; do not ask again for details you already have.\n- After a confirmed order, offer to start a new order.",
+          "maxIterations": 15
+        }
+      },
+      "id": "bfdbc6f4-5cf8-4334-ac69-ab99205216f8",
+      "name": "Food Order Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "ce421cbe-7be1-43a3-a447-7bc4dd80c68a",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "id": "16736056-29c6-45bf-8d57-1662023ccb0d",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Calculates the bill for the whole order in ONE call. Input: all ordered items as menu codes with quantities. Returns line totals, item subtotal, 5% GST, delivery fee (Rs 40, free from Rs 500 subtotal) and grand total in INR.",
+        "jsCode": "const MENU = {\n  S1: { name: 'Veg Spring Rolls', price: 120 },\n  S2: { name: 'Paneer Tikka', price: 180 },\n  S3: { name: 'Chicken 65', price: 220 },\n  M1: { name: 'Veg Biryani', price: 200 },\n  M2: { name: 'Chicken Biryani', price: 260 },\n  M3: { name: 'Butter Chicken with 2 Naan', price: 300 },\n  M4: { name: 'Margherita Pizza', price: 250 },\n  M5: { name: 'Veg Burger', price: 150 },\n  B1: { name: 'Masala Chai', price: 40 },\n  B2: { name: 'Cold Coffee', price: 90 },\n  B3: { name: 'Fresh Lime Soda', price: 60 },\n  D1: { name: 'Gulab Jamun (2 pcs)', price: 70 },\n  D2: { name: 'Chocolate Brownie', price: 110 },\n};\nlet input = query;\nif (typeof input === 'string') {\n  try { input = JSON.parse(input); } catch (e) { return 'Error: input must be JSON like {\"items\":[{\"code\":\"M2\",\"quantity\":2}]}'; }\n}\nconst items = (input && Array.isArray(input.items)) ? input.items : [];\nif (items.length === 0) return 'Error: no items provided.';\nconst lines = [];\nconst errors = [];\nlet subtotal = 0;\nfor (const it of items) {\n  const code = String(it.code || '').trim().toUpperCase();\n  const qty = Number(it.quantity);\n  const m = MENU[code];\n  if (!m) { errors.push('Unknown menu code: ' + code); continue; }\n  if (!Number.isInteger(qty) || qty < 1) { errors.push('Invalid quantity for ' + code); continue; }\n  const lineTotal = m.price * qty;\n  subtotal += lineTotal;\n  lines.push({ code, item: m.name, quantity: qty, unitPrice: m.price, lineTotal });\n}\nconst gst = Math.round(subtotal * 0.05 * 100) / 100;\nconst deliveryFee = subtotal >= 500 ? 0 : 40;\nconst grandTotal = Math.round((subtotal + gst + deliveryFee) * 100) / 100;\nreturn JSON.stringify({ lines, subtotal, gst, deliveryFee, grandTotal, currency: 'INR', errors });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"items\":{\"type\":\"array\",\"description\":\"Every item in the order\",\"items\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\",\"description\":\"Menu code, e.g. M2\"},\"quantity\":{\"type\":\"integer\",\"description\":\"Quantity, 1 or more\"}},\"required\":[\"code\",\"quantity\"]}}},\"required\":[\"items\"]}"
+      },
+      "id": "666d5590-5671-489b-b841-d34d4fdc3c4a",
+      "name": "calculate_order_total",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Customer Chat": {
+      "main": [
+        [
+          {
+            "node": "Food Order Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Food Order Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Food Order Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_order_total": {
+      "ai_tool": [
+        [
+          {
+            "node": "Food Order Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "52f9eb44-3865-4102-ab3c-37b914be447e",
+  "meta": {
+    "instanceId": "96f18804031696bbbf945274eb9a06a88035e2985a0a0b3dc31b6c72dc0728e5"
+  },
+  "nodeGroups": [],
+  "id": "jwPb7xaCQ90QMijC",
+  "tags": []
+}
